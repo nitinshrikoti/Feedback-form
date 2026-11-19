@@ -1,0 +1,322 @@
+
+/*@media (min-width: 1601px) {
+	.container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
+	max-width: 1520px;
+	}
+}
+@media (min-width: 1400px) {
+	.container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
+	max-width: 85%;
+	}
+
+}*/
+@media(max-width: 1699px){
+	 
+}
+@media(max-width: 1399px){
+	 .feedback-hero-section .inner-feedback-hero .hero-heading h1 {
+	    font-size: 40px;
+	    line-height: 50px;
+	}
+	 .feedback-hero-section .inner-feedback-hero .hero-heading h2 {
+		font-size: 36px;
+		line-height: 56px;
+	}
+	
+	.opd-footer-social-media .opd-all-som-div .single-som-div:after {
+	    right: -70px;
+	}
+}
+
+@media(max-width: 1199px){
+	.feedback-hero-section .inner-feedback-hero .hero-heading h1 {
+	    font-size: 32px;
+	    line-height: 42px;
+	}
+	 .feedback-hero-section .inner-feedback-hero .hero-heading h2 {
+	    font-size: 28px;
+	    line-height: 38px;
+	}
+	.all-question-box .feedback-box .feedback-options {
+	    flex-wrap: wrap;
+	}
+	.all-question-box .feedback-box .feedback-options .feedback-option {
+	    max-width: 48%;
+	}
+	.opd-footer-social-media .opd-all-som-div .single-som-div:after {
+	    right: -20px;
+	}
+}
+@media(max-width: 991px){
+	  .feedback-hero-section .inner-feedback-hero .hero-heading h1 {
+	    font-size: 24px;
+	    line-height: 34px;
+	}
+	 .feedback-hero-section .inner-feedback-hero .hero-heading h2 {
+	    font-size: 18px;
+	    line-height: 27px;
+	}
+	.py-60 {
+	    padding-top: 40px;
+	    padding-bottom: 40px;
+	}
+	.main-patient-doctor .inner-p-d-u .all-lsit-box-detail .single-list-box .single-list-icon {
+	    width: 48px;
+	    height: 48px;
+	}
+	.inner-rating-experience .inner-rating-star-data {
+	    flex-direction: column;
+	}
+	.inner-rating-experience .inner-rating-star-data .rating-text {
+	    margin-bottom: 20px;
+	}
+	.record-video-review .inner-record-video .single-record-video .record-icon {
+	    width: 80px;
+	    height: 60px;
+	    border-radius: 8px;
+	}
+	.record-video-review .inner-record-video .single-record-video .record-icon img {
+	    width: 32px;
+	}
+	.inner-opd-footer .opd-footer-content {
+	    padding: 20px 20px;
+	}
+	.opd-footer-social-media .opd-all-som-div .single-som-div:after {
+	    right: -15px;
+	}
+}
+
+@media(max-width: 767px){
+	 .feedback-hero-section .inner-feedback-hero .hero-heading h1 {
+	    font-size: 26px;
+	    line-height: 30px;
+	}
+	.main-patient-doctor .inner-p-d-u .all-lsit-box-detail {
+	    gap: 5px;
+	    flex-direction: column;
+	}
+	.inner-rating-experience .inner-rating-star-data .rating-star-box .single-rating-star .rating-star {
+	    width: 62px;
+	    height: 62px;
+	}
+	.inner-rating-experience .inner-rating-star-data .rating-star-box .single-rating-star .rating-lable p {
+	    font-size: 12px;
+	    line-height: 16px;
+	}
+	.inner-rating-experience .inner-rating-star-data .rating-star-box {
+	    gap: 6px;
+	}
+	.inner-rating-experience .inner-rating-star-data .rating-text h3 {
+	    font-size: 18px;
+	    line-height: 22px;
+	}
+	.inner-header .language-selected {
+	    width: 126px;
+	    height: 32px;
+	    padding: 0 10px;
+	    font-size: 12px;
+	}
+	.inner-header .language-options {
+	    width: 126px;
+	}
+	.inner-header .language-options .language-option {
+		width: 100%;
+		padding: 6px 8px;
+		border-radius: 7px;
+		font-size: 12px;
+		line-height: normal;
+		color: #606060;
+		cursor: pointer;
+		transition: 0.2s;
+	}
+	.inner-header .header-data .header-logos .jeena-sikho-logo {
+	    width: 100%;
+	    max-width: 100px;
+	}
+	.inner-header .header-data .header-logos .hiims-logo {
+	    width: 100%;
+	    max-width: 25px;
+	}
+	.inner-opd-footer .opd-footer-content h2 {
+	    font-size: 14px;
+	    line-height: 18px;
+	}
+	.inner-opd-footer .opd-footer-content .opd-footer-social-media .opd-all-som-div {
+	    padding-top: 18px;
+	    flex-direction: column;
+	    gap: 16px;
+	}
+	.opd-footer-social-media .opd-all-som-div .single-som-div h5 {
+	    line-height: 20px;
+	    font-size: 16px;
+	}
+	.opd-footer-social-media .opd-all-som-div .single-som-div .som-icon-text a {
+	    font-size: 14px;
+	    line-height: 16px;
+	}
+	.inner-opd-footer .opd-footer-content .opd-bottom-footer p {
+	    font-size: 12px;
+	    line-height: 13px;
+	}
+	.inner-opd-footer .opd-footer-content .opd-bottom-footer {
+	    gap: 4px;
+	    margin-top: 22px;
+	}
+	.inner-opd-footer .opd-footer-content .opd-bottom-footer img {
+	    width: 59px;
+	    height: auto;
+	}
+	.opd-footer-social-media .opd-all-som-div .single-som-div {
+	    position: relative;
+	    width: 100%;
+	}
+	.opd-footer-social-media .opd-all-som-div .single-som-div:after {
+	    right: 0;
+	    height: 1px;
+	    width: 100%;
+	    left: 50%;
+	    top: 117%;
+	}
+	.opd-footer-social-media .opd-all-som-div .single-som-div .som-icon-text a .som-icon img {
+	    width: 18px;
+	}
+	.inner-bad-experience .not-great-experience .not-great-text h3 {
+	    font-size: 14px;
+	    line-height: 16px;
+	    margin-bottom: 4px;
+	}
+	.inner-bad-experience .not-great-experience .not-great-text p {
+	    font-size: 12px;
+	    line-height: 16px;
+	}
+	.inner-bad-experience .not-great-experience .bad-emoji {
+	    width: 32px;
+	    height: 32px;
+	    border-radius: 8px;
+	}
+	.inner-bad-experience .not-great-experience .bad-emoji img {
+	    width: 24px;
+	}
+	.main-rating-experience {
+	    padding: 22px 0;
+	}
+	.py-60 {
+	    padding-top: 22px;
+	    padding-bottom: 22px;
+	}
+	.inner-bad-experience .not-great-box {
+	    padding: 22px 0;
+	}
+	.inner-bad-experience .not-great-experience {
+	    border-radius: 8px;
+	    padding: 10px;
+	    gap: 8px;
+	}
+	.all-question-box .feedback-box h5 {
+	    font-size: 12px;
+	    line-height: 16px;
+	    margin-bottom: 8px;
+	}
+	.all-question-box .feedback-box .feedback-options .feedback-option {
+	    max-width: 100%;
+	}
+	.all-question-box .option-text {
+	    font-size: 12px;
+	    line-height: 16px;
+	}
+	.all-question-box .feedback-box {
+	    border-radius: 8px;
+	    padding: 15px;
+	}
+	.inner-bad-good-question .all-question-box {
+	    gap: 12px;
+	}
+	.all-question-box .feedback-box .feedback-options {
+	    gap: 8px;
+	}
+	.inner-opd-textarea .experience-section h2 {
+	    margin-bottom: 16px;
+	    font-size: 16px;
+	    line-height: 20px;
+	}
+	.textarea-icon {
+	    width: 16px;
+	    height: 16px;
+	}
+	.inner-opd-textarea .experience-section .submit-btn {
+	    padding: 10px 20px;
+	    font-size: 14px;
+	    margin: 16px auto 0;
+	    width: 100%;
+	    max-width: 50%;
+	    display: flex;
+	    justify-content: center;
+	}
+	.inner-rating-experience .inner-rating-star-data .rating-star-box .single-rating-star .rating-star svg {
+	    width: 24px;
+	    height: 24px;
+	}
+	.inner-rating-experience .inner-rating-star-data .rating-star-box .single-rating-star .rating-lable {
+	    margin-top: 6px;
+	}
+	.all-good-experience .inner-good-experience .good-great-box {
+	    padding: 22px 0;
+	}
+	.all-good-experience .inner-good-experience .good-great-box .good-great-experience {
+	    padding: 10px;
+	    border-radius: 8px;
+	    gap: 8px;
+	}
+	.all-good-experience .inner-good-experience .good-great-box .good-great-experience:after {
+	    width: 100%;
+	    right: 5px;
+	}
+	.main-patient-doctor .inner-p-d-u .all-lsit-box-detail .single-list-box .single-list-text h5 {
+	    font-size: 14px;
+	    line-height: 16px;
+	}
+	.main-patient-doctor .inner-p-d-u .all-lsit-box-detail .single-list-box .single-list-text p {
+	    font-size: 12px;
+	    line-height: 14px;
+	}
+	.main-patient-doctor .inner-p-d-u .all-lsit-box-detail .single-list-box .single-list-icon {
+	    width: 44px;
+	    height: 44px;
+	    border-radius: 8px;
+	}
+	.main-patient-doctor .inner-p-d-u .all-lsit-box-detail .single-list-box {
+	    gap: 8px;
+	    border-radius: 8px;
+	}
+	.record-video-review .inner-record-video .single-record-video {
+	    border-radius: 8px;
+	    padding: 6px 6px 14px 6px;
+	    align-items: start;
+	    gap: 8px;
+	    flex-direction: column;
+	}
+	.record-video-review .inner-record-video .single-record-video .record-icon {
+	    width: 48px;
+	    height: 48px;
+	    border-radius: 8px;
+	}
+	.record-video-review .inner-record-video .single-record-video .record-icon img {
+	    width: 24px;
+	}
+	.record-video-review .inner-record-video .single-record-video .record-video-content h5 {
+	    font-size: 14px;
+	    line-height: 16px;
+	}
+	.record-video-review .inner-record-video .single-record-video .record-video-content p {
+	    font-size: 12px;
+	    line-height: 14px;
+	}
+	.inner-opd-footer .footer-feedback-form img{
+		height:300px;
+	}
+}
+
+@media(max-width: 575px){
+	  
+	 
+}

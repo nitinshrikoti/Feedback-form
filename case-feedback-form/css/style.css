@@ -1,0 +1,692 @@
+html{
+    scroll-behavior: smooth;
+}
+*{
+	margin: 0;
+	padding: 0;
+}
+body{
+	margin: 0;
+	padding: 0;
+	overflow-x: hidden;
+	font-family: "Montserrat", sans-serif;
+}
+a, a:hover{
+	transition: all ease-in-out 0.3s;
+	-webkit-transition: all ease-in-out 0.3s;
+	-moz-transition: all ease-in-out 0.3s;
+	-ms-transition: all ease-in-out 0.3s;
+}
+img{
+	max-width: 100%;
+}
+.py-60{
+    padding-top: 60px;
+    padding-bottom: 60px;
+}
+h1,h2,h3,h4,h5,h6,p{
+    margin-bottom: 0;
+}
+.green-color {
+    color: #0A6848 !important;
+}
+.yellow{
+    color: #FEEC01;
+}
+/*================================ Header css Start =======================================*/
+.man-header {
+    padding: 12px 0;
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+    background: #fff;
+}
+.inner-header .header-data {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.inner-header .header-data .header-logos {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.custom-language-dropdown {
+    position: relative;
+    width: 100%;  
+}
+.language-content {
+  transition: opacity 0.3s ease;
+}
+
+.body-main-english {
+  display: block;
+  opacity: 1;
+}
+
+.body-main-hindi {
+  display: none;
+  opacity: 0;
+}
+.inner-header .language-selected {
+    width: 176px;
+    height: 48px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0A6848;
+    color: #fff;
+    border: 0;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: normal;
+    font-family: figtree;
+}
+.inner-header .language-arrow {
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(45deg);
+    margin-top: -4px;
+    transition: 0.2s ease;
+}
+.inner-header .custom-language-dropdown.active .language-arrow {
+    transform: rotate(225deg);
+    margin-top: 4px;
+}
+.inner-header .language-options {
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 0;
+    width: 180px; /* SAME FIXED WIDTH */
+    background: #fff;
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    display: none;
+    z-index: 9999;
+}
+.inner-header .custom-language-dropdown.open .language-options {
+    display: block;
+}
+.inner-header .language-options .language-option {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 7px;
+    font-size: 16px;
+    line-height: normal;
+    color: #606060;
+    cursor: pointer;
+    transition: 0.2s;
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+.inner-header .language-option:hover {
+    background: #eaf5f0;
+    color: #08734f;
+}
+/*================================ Header css End =======================================*/
+
+/*================================ Feedback hero Section css Start =======================================*/
+.feedback-hero-section {
+    position: relative;
+}
+.feedback-hero-section img {
+    position: relative;
+}
+.feedback-hero-section .inner-feedback-hero {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+}
+.feedback-hero-section .inner-feedback-hero .hero-heading h1 {
+    font-size: 46px;
+    line-height: 56px;
+    font-weight: 600;
+    color: #fff;
+    font-family: 'Montserrat';
+}
+.feedback-hero-section .inner-feedback-hero .hero-heading h2 {
+    font-size: 42px;
+    line-height: 66px;
+    font-weight: 600;
+    color: #fff;
+    font-family: 'Montserrat';
+}
+
+
+/*================================ Feedback hero Section css End =======================================*/
+
+/*================================ Patient Doctor Section css Start =======================================*/
+.main-patient-doctor .inner-p-d-u .all-lsit-box-detail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+.main-patient-doctor .inner-p-d-u .all-lsit-box-detail .single-list-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #F4F6F7;
+    width: 100%;
+    border-radius: 12px;
+    padding: 4px;
+}
+.main-patient-doctor .inner-p-d-u .all-lsit-box-detail .single-list-box .single-list-icon {
+    width: 68px;
+    height: 68px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+.main-patient-doctor .inner-p-d-u .all-lsit-box-detail .single-list-box .single-list-text h5 {
+    font-size: 18px;
+    line-height: 20px;
+    color: #262626;
+    margin-bottom: 4px;
+    font-family: 'Montserrat';
+    font-weight: 500;
+}
+.main-patient-doctor .inner-p-d-u .all-lsit-box-detail .single-list-box .single-list-text p {
+    color: #606060;
+    font-size: 14px;
+    line-height: 20px;
+    font-family: 'Figtree';
+    font-weight: 500;
+}
+
+/*================================ Patient Doctor Section css End =======================================*/
+
+/*================================ Rating Experience Section css Start =======================================*/
+
+.main-rating-experience {
+    background: #F2F8F6;
+    padding: 40px 0;
+}
+.inner-rating-experience .inner-rating-star-data {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.inner-rating-experience .inner-rating-star-data .rating-text h3 {
+    color: #262626;
+    font-size: 28px;
+    line-height: 34px;
+    font-family: 'Figtree';
+    font-weight: 600;
+}
+.inner-rating-experience .inner-rating-star-data .rating-star-box {
+    display: flex;
+    /* justify-content: center; */
+    gap: 16px;
+    text-align: center;
+}
+.inner-rating-experience .inner-rating-star-data .rating-star-box .single-rating-star .rating-star {
+    width: 105px;
+    height: 82px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid #CCCCCC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.inner-rating-experience .inner-rating-star-data .rating-star-box .single-rating-star .rating-lable {
+    margin-top: 8px;
+}
+.inner-rating-experience .inner-rating-star-data .rating-star-box .single-rating-star .rating-lable p {
+    font-size: 16px;
+    color: #606060;
+    font-family: 'Figtree';
+    line-height: 22px;
+    font-weight: 500;
+}
+.inner-rating-experience .inner-rating-star-data .rating-star-box .single-rating-star {
+    text-decoration: none;
+}
+
+
+.single-rating-star {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+}
+
+.single-rating-star .rating-star svg path {
+    fill: #CCD0D7;
+    transition: fill 0.2s ease;
+}
+
+/* Selected stars */
+.single-rating-star.active .rating-star svg path {
+    fill: #F6C343;
+}
+
+
+/*================================ Rating Experience Section css End =======================================*/
+
+/*================================ Bad Experience Section css Start =======================================*/
+
+
+.inner-bad-experience .not-great-experience {
+    background: #FFF3F4;
+    border-radius: 16px;
+    padding: 26px;
+    border: 1px solid #F4C9CD;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.inner-bad-experience .not-great-box {
+    padding: 40px 0;
+}
+.inner-bad-experience .not-great-experience .bad-emoji {
+    background: #fff;
+    width: 68px;
+    height: 68px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.inner-bad-experience .not-great-experience .not-great-text h3 {
+    color: #C8373B;
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 600;
+    font-family: 'Figtree';
+    margin-bottom: 8px;
+}
+.inner-bad-experience .not-great-experience .not-great-text p {
+    font-size: 16px;
+    line-height: 20px;
+    color: #606060;
+    font-weight: 500;
+    font-family: 'Figtree';
+}
+
+
+/*================================ Bad Experience Section css End =======================================*/
+
+/*================================ Good Experience Section css Start =======================================*/
+
+.all-good-experience .inner-good-experience .good-great-box {
+    padding: 40px 0;
+}
+.all-good-experience .inner-good-experience .good-great-box .good-great-experience {
+    background: #0A6C4B;
+    border: 1px solid #239E75;
+    padding: 26px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 12px 20px rgb(9 82 57 / 40%);
+    position: relative;
+    z-index: 1;
+}
+.all-good-experience .inner-good-experience .good-great-box .good-great-experience:after {
+    content: '';
+    background-image: url('../images/good-art-bg.png');
+    width: 60%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    right: 10px;
+    background-repeat: no-repeat;
+    background-size: contain;
+    z-index: -1;
+    background-position: right;
+}
+.all-good-experience .inner-good-experience .good-great-box .good-great-experience .good-emoji {
+    background: #117D59;
+}
+.all-good-experience .inner-good-experience .good-great-box .good-great-experience .good-great-text h3 {
+    color: #fff;
+}
+.all-good-experience .inner-good-experience .good-great-box .good-great-experience .good-great-text p {
+    color: #fff;
+}
+
+/*================================ Good Experience Section css End =======================================*/
+
+
+/*================================ All Question-box Section css Start =======================================*/
+.all-bad-good-experience-question {
+    background: #F8FAFB;
+}
+.all-question-box .feedback-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 36px;
+    position: relative;
+}
+.all-question-box .feedback-box .feedback-options {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+}
+.all-question-box .feedback-box h5 {
+    color: #262626;
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    font-family: 'Montserrat';
+}
+.all-question-box .feedback-box .feedback-options .feedback-option {
+    position: relative;
+    border: 1px solid #E7E7E7;
+    padding: 16px 50px 16px 16px;
+    display: flex;
+    /* flex: 1; */
+    align-items: center;
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: all ease-in-out 0.2s;
+    width: 100%;
+    max-width: 300px;
+}
+ .inner-bad-good-question .all-question-box {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.all-question-box .feedback-box .feedback-options .feedback-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.all-question-box .option-text {
+    font-size: 16px;
+    color: #606060;
+    line-height: 20px;
+    font-weight: 500;
+    font-family: 'Montserrat';
+}
+.all-question-box .custom-check {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    transform: translateY(-50%);
+    border: 1px solid #C6C6C6;
+    border-radius: 5px;
+    background: #fff;
+    transition: 0.2s ease;
+}
+
+.all-question-box .feedback-option input:checked +  .option-text +  .custom-check {
+    background: #0A6848;
+    border-color: #0A6848;
+}
+
+.all-question-box .feedback-option:not(.radio-option) input:checked + .option-text + .custom-check::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 6px;
+    height: 11px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.all-question-box .feedback-option:has(input:checked) {
+    border-color: #0A6848;
+}
+.all-question-box .radio-option .custom-check {
+    border-radius: 50%;
+}
+.all-question-box .radio-option input:checked + .option-text + .custom-check {
+    background: #fff;
+    border-color: #0A6848;
+}
+.all-question-box .radio-option input:checked + .option-text + .custom-check::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    left: 4px;
+    top: 4px;
+    border-radius: 50%;
+    background: #0A6848;
+}
+ 
+/*================================ All Question-box Section css End =======================================*/
+
+/*================================ OPD textarea Section css Start =======================================*/
+
+.inner-opd-textarea .experience-section h2 {
+    margin-bottom: 24px;
+    font-size: 28px;
+    font-weight: 600;
+    color: #262626;
+    line-height: 38px;
+    font-family: 'Montserrat';
+}
+.textarea-box {
+    display: flex;
+    align-items: flex-start;
+    background: #F8FAFB;
+    border-radius: 16px;
+    padding: 16px 16px;
+}
+.textarea-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin-right: 8px;
+    margin-top: 2px;
+}
+.textarea-box textarea.form-control {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    resize: vertical;
+    font-size: 15px;
+}
+
+.textarea-box textarea::placeholder {
+    color: #8b8b8b;
+    opacity: 1;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 500;
+    font-family: 'Montserrat';
+}
+
+.inner-opd-textarea .experience-section .submit-btn {
+    margin-top: 20px;
+    padding: 15px 20px;
+    background: #0A6848;
+    color: #fff;
+    border: 1px solid #0A6848;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Montserrat';
+    cursor: pointer;
+    transition: all ease-in-out 0.3s;
+}
+.inner-opd-textarea .experience-section .submit-btn:hover {
+    background: #fff;
+    color: #0A6848;
+}
+.record-video-review .inner-record-video {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.record-video-review .inner-record-video .single-record-video {
+    background: #F4F6F7;
+    border-radius: 16px;
+    padding: 16px;
+    width: 50%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.record-video-review .inner-record-video .single-record-video .record-icon {
+    background: #fff;
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.record-video-review .inner-record-video .single-record-video .record-video-content h5 {
+    color: #262626;
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 600;
+    font-family: 'Montserrat';
+    margin-bottom: 4px;
+}
+.record-video-review .inner-record-video .single-record-video .record-video-content p {
+    color: #8B8B8B;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 500;
+    font-family: 'Montserrat';
+}
+/*================================ OPD textarea Section css End =======================================*/
+
+/*================================ OPD Footer Section css Start =======================================*/
+
+.opd-footer {
+    background: #F2F8F6;
+}
+.opd-footer .inner-opd-footer {
+    position: relative;
+}
+.inner-opd-footer .opd-footer-bg {
+    position: relative;
+}
+.inner-opd-footer .opd-footer-bg img {
+    width: 100%;
+    border-radius: 26px;
+    position: relative;
+    height: 362px;
+}
+
+.inner-opd-footer .footer-feedback-form img {
+    width: 100%;
+    border-radius: 26px;
+    position: relative;
+    height: 220px;
+}
+.inner-opd-footer .opd-footer-content {
+    padding: 33px 130px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+}
+.inner-opd-footer .opd-footer-content h2 {
+    font-size: 32px;
+    line-height: 38px;
+    font-weight: 500;
+    font-family: 'Figtree';
+    color: #fff;
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto;
+    padding-bottom: 18px;
+}
+.inner-opd-footer .opd-footer-content .opd-footer-social-media {
+    border-top: 1px solid rgb(255 255 255 / 20%);
+}
+ 
+.inner-opd-footer .opd-footer-content .opd-footer-social-media .opd-all-som-div {
+    position: relative;
+    padding-top: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+}
+.opd-footer-social-media .opd-all-som-div .single-som-div {
+    position: relative;
+}
+.opd-footer-social-media .opd-all-som-div .single-som-div:after {
+    content: '';
+    width: 1px;
+    height: 58px;
+    background: rgb(255 255 255 / 20%);
+    position: absolute;
+    top: 50%;
+    right: -100px;
+    transform: translate(-50%, -50%);
+}
+.opd-footer-social-media .opd-all-som-div .single-som-div:last-child::after {
+    display: none;
+}
+.opd-footer-social-media .opd-all-som-div .single-som-div h5 {
+    margin-bottom: 12px;
+    line-height: 24px;
+    font-size: 20px;
+    font-weight: bold;
+    font-family: 'Figtree';
+    color: #fff;
+}
+.opd-footer-social-media .opd-all-som-div .single-som-div .som-icon-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.opd-footer-social-media .opd-all-som-div .single-som-div .som-icon-text a {
+    text-decoration: none;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 500;
+    font-family: 'Figtree';
+}
+.inner-opd-footer .opd-footer-content .opd-bottom-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 34px;
+}
+.inner-opd-footer .opd-footer-content .opd-bottom-footer p {
+    color: #fff;
+    font-size: 24px;
+    line-height: 26px;
+    font-weight: 600;
+    font-family: 'Montserrat';
+    text-transform: uppercase;
+}
+/*================================ OPD Footer Section css End =======================================*/
+
+
+
