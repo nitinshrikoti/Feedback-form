@@ -1,3 +1,115 @@
+%%[
+VAR @submitted, @rating, @satisfaction, @resolved, @onTime, @behaviour, @comment, @rowCount
+VAR @caseNumber, @cnParam, @caseRows, @caseRow
+VAR @ownerId, @leadId, @oppId, @accountId, @combo
+
+SET @rowCount = 0
+SET @submitted = RequestParameter("submitted")
+SET @cnParam = Trim(RequestParameter("cn"))
+
+SET @caseNumber = ""
+SET @ownerId = ""
+SET @leadId = ""
+SET @oppId = ""
+SET @accountId = ""
+
+IF NOT Empty(@cnParam) THEN
+  SET @caseRows = LookupRows("Case_Salesforce", "CaseNumber", @cnParam)
+
+  IF RowCount(@caseRows) > 0 THEN
+    SET @caseRow    = Row(@caseRows, 1)
+    SET @caseNumber = Field(@caseRow, "Id", 1)
+    SET @ownerId    = Field(@caseRow, "LastModifiedById", 1)
+    SET @leadId     = Field(@caseRow, "Related_Lead__c", 1)
+    SET @oppId      = Field(@caseRow, "Related_Opportunity__c", 1)
+    SET @accountId  = Field(@caseRow, "AccountId", 1)
+
+  ENDIF
+ENDIF
+
+IF NOT Empty(@caseNumber) AND @submitted == "1" THEN
+  SET @rating       = RequestParameter("rating")
+  SET @satisfaction = RequestParameter("resolution_satisfaction")
+  SET @resolved     = RequestParameter("issue_resolved")
+  SET @onTime       = RequestParameter("resolution_on_time")
+  SET @behaviour    = RequestParameter("team_behaviour")
+  SET @comment      = RequestParameter("feedback")
+
+  /* Combo key: 1 = has value, 0 = blank, in the order Lead, Opportunity, Account */
+  SET @combo = Concat(
+    IIF(Empty(@leadId), "0", "1"),
+    IIF(Empty(@oppId), "0", "1"),
+    IIF(Empty(@accountId), "0", "1")
+  )
+
+  IF @combo == "000" THEN
+    SET @rowCount = CreateSalesforceObject("Feedback__c", 9,
+      "Case_Number__c", @caseNumber, "Star_Rating__c", @rating,
+      "Resolution_Satisfaction__c", @satisfaction, "Issue_Completely_Resolved__c", @resolved,
+      "Resolution_On_Time__c", @onTime, "Complaint_Team_Behaviour__c", @behaviour,
+      "Issue_Detail__c", @comment, "Feedback_Form_Type__c", "Case",
+      "OwnerId", @ownerId)
+
+  ELSEIF @combo == "100" THEN
+    SET @rowCount = CreateSalesforceObject("Feedback__c", 10,
+      "Case_Number__c", @caseNumber, "Star_Rating__c", @rating,
+      "Resolution_Satisfaction__c", @satisfaction, "Issue_Completely_Resolved__c", @resolved,
+      "Resolution_On_Time__c", @onTime, "Complaint_Team_Behaviour__c", @behaviour,
+      "Issue_Detail__c", @comment, "Feedback_Form_Type__c", "Case",
+      "OwnerId", @ownerId, "Lead__c", @leadId)
+
+  ELSEIF @combo == "010" THEN
+    SET @rowCount = CreateSalesforceObject("Feedback__c", 10,
+      "Case_Number__c", @caseNumber, "Star_Rating__c", @rating,
+      "Resolution_Satisfaction__c", @satisfaction, "Issue_Completely_Resolved__c", @resolved,
+      "Resolution_On_Time__c", @onTime, "Complaint_Team_Behaviour__c", @behaviour,
+      "Issue_Detail__c", @comment, "Feedback_Form_Type__c", "Case",
+      "OwnerId", @ownerId, "Opportunity__c", @oppId)
+
+  ELSEIF @combo == "001" THEN
+    SET @rowCount = CreateSalesforceObject("Feedback__c", 10,
+      "Case_Number__c", @caseNumber, "Star_Rating__c", @rating,
+      "Resolution_Satisfaction__c", @satisfaction, "Issue_Completely_Resolved__c", @resolved,
+      "Resolution_On_Time__c", @onTime, "Complaint_Team_Behaviour__c", @behaviour,
+      "Issue_Detail__c", @comment, "Feedback_Form_Type__c", "Case",
+      "OwnerId", @ownerId, "Account_Id__c", @accountId)
+
+  ELSEIF @combo == "110" THEN
+    SET @rowCount = CreateSalesforceObject("Feedback__c", 11,
+      "Case_Number__c", @caseNumber, "Star_Rating__c", @rating,
+      "Resolution_Satisfaction__c", @satisfaction, "Issue_Completely_Resolved__c", @resolved,
+      "Resolution_On_Time__c", @onTime, "Complaint_Team_Behaviour__c", @behaviour,
+      "Issue_Detail__c", @comment, "Feedback_Form_Type__c", "Case",
+      "OwnerId", @ownerId, "Lead__c", @leadId, "Opportunity__c", @oppId)
+
+  ELSEIF @combo == "101" THEN
+    SET @rowCount = CreateSalesforceObject("Feedback__c", 11,
+      "Case_Number__c", @caseNumber, "Star_Rating__c", @rating,
+      "Resolution_Satisfaction__c", @satisfaction, "Issue_Completely_Resolved__c", @resolved,
+      "Resolution_On_Time__c", @onTime, "Complaint_Team_Behaviour__c", @behaviour,
+      "Issue_Detail__c", @comment, "Feedback_Form_Type__c", "Case",
+      "OwnerId", @ownerId, "Lead__c", @leadId, "Account_Id__c", @accountId)
+
+  ELSEIF @combo == "011" THEN
+    SET @rowCount = CreateSalesforceObject("Feedback__c", 11,
+      "Case_Number__c", @caseNumber, "Star_Rating__c", @rating,
+      "Resolution_Satisfaction__c", @satisfaction, "Issue_Completely_Resolved__c", @resolved,
+      "Resolution_On_Time__c", @onTime, "Complaint_Team_Behaviour__c", @behaviour,
+      "Issue_Detail__c", @comment, "Feedback_Form_Type__c", "Case",
+      "OwnerId", @ownerId, "Opportunity__c", @oppId, "Account_Id__c", @accountId)
+
+  ELSE /* "111" */
+    SET @rowCount = CreateSalesforceObject("Feedback__c", 12,
+      "Case_Number__c", @caseNumber, "Star_Rating__c", @rating,
+      "Resolution_Satisfaction__c", @satisfaction, "Issue_Completely_Resolved__c", @resolved,
+      "Resolution_On_Time__c", @onTime, "Complaint_Team_Behaviour__c", @behaviour,
+      "Issue_Detail__c", @comment, "Feedback_Form_Type__c", "Case",
+      "OwnerId", @ownerId, "Lead__c", @leadId,
+      "Opportunity__c", @oppId, "Account_Id__c", @accountId)
+  ENDIF
+ENDIF
+]%%
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -396,7 +508,7 @@
         .good-great-box
         .good-great-experience:after {
         content: "";
-        background-image: url("../images/good-art-bg.png");
+        background-image: url("https://image.marketing.jeenasikho.com/lib/fe2d117473640474771173/m/1/c0f1237e-fd9a-4cd8-bf7a-bb3566162f6c.png");
         width: 60%;
         height: 100%;
         position: absolute;
@@ -795,14 +907,14 @@
     </style>
     <style>
       /*@media (min-width: 1601px) {
-	.container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
-	max-width: 1520px;
-	}
+ .container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
+ max-width: 1520px;
+ }
 }
 @media (min-width: 1400px) {
-	.container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
-	max-width: 85%;
-	}
+ .container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
+ max-width: 85%;
+ }
 
 }*/
       @media (max-width: 1699px) {
@@ -1241,711 +1353,728 @@
         </div>
       </header>
 
-      <div class="body-main-english language-content active">
-        <section class="feedback-hero-section">
-          <img
-            src="https://image.marketing.jeenasikho.com/lib/fe2d117473640474771173/m/1/b2c9224b-27aa-40ac-a27b-ceeb9dddf623.jpg"
-            class="img-fluid d-none d-md-block w-100"
-            alt="hero-banner-bg"
-          />
-          <img
-            src="https://image.marketing.jeenasikho.com/lib/fe2d117473640474771173/m/1/eeae4f0e-16cd-4d7f-bb4f-6d46cc540051.jpg"
-            class="img-fluid d-block d-md-none w-100"
-            alt="hero-banner-mobile-bg"
-          />
-          <div class="inner-feedback-hero">
+      %%[ IF Empty(@caseNumber) THEN ]%%
+      <section class="py-60 text-center container">
+        <h2 style="color: #c8373b">Feedback link broken</h2>
+        <p style="margin-top: 12px; color: #606060">
+          This feedback link is invalid or incomplete. Please use the link sent
+          to you, or call +91 82704-82704 for help.
+        </p>
+      </section>
+      %%[ ELSEIF @submitted == "1" AND @rowCount != "0" AND NOT Empty(@rowCount)
+      THEN ]%%
+      <section class="py-60 text-center container">
+        <h2 class="green-color">Thank you for your feedback!</h2>
+      </section>
+      %%[ ELSE ]%%
+      <form id="feedbackForm" method="post" action="">
+        <input type="hidden" name="submitted" value="1" />
+        <input type="hidden" name="rating" id="ratingValue" value="" />
+        
+
+        <div class="body-main-english language-content active">
+          <section class="feedback-hero-section">
+            <img
+              src="https://image.marketing.jeenasikho.com/lib/fe2d117473640474771173/m/1/b2c9224b-27aa-40ac-a27b-ceeb9dddf623.jpg"
+              class="img-fluid d-none d-md-block w-100"
+              alt="hero-banner-bg"
+            />
+            <img
+              src="https://image.marketing.jeenasikho.com/lib/fe2d117473640474771173/m/1/eeae4f0e-16cd-4d7f-bb4f-6d46cc540051.jpg"
+              class="img-fluid d-block d-md-none w-100"
+              alt="hero-banner-mobile-bg"
+            />
+            <div class="inner-feedback-hero">
+              <div class="container">
+                <div class="hero-heading text-center">
+                  <h2>
+                    Thank you for staying connected with
+                    <span class="yellow">Jeena Sikho HIIMS</span> ! Please take
+                    just one minute of your valuable time to share your feedback
+                    with us. We would love to hear from you!
+                  </h2>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="main-rating-experience">
             <div class="container">
-              <div class="hero-heading text-center">
-                <h2>
-                  Thank you for staying connected with
-                  <span class="yellow">Jeena Sikho HIIMS</span> ! Please take
-                  just one minute of your valuable time to share your feedback
-                  with us. We would love to hear from you!
-                </h2>
-                <!-- <h2>
-                Thank you for choosing
-                <span class="yellow">Jeena Sikho HIIMS</span> and being a part
-                of our journey. Your feedback means a lot to us and helps us
-                serve you better.
-              </h2>
-
-              <h2>
-                Please take just one minute to share your valuable feedback. We
-                would love to hear from you!
-              </h2> -->
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="main-rating-experience">
-          <div class="container">
-            <div class="inner-rating-experience">
-              <div class="inner-rating-star-data">
-                <div class="rating-text">
-                  <h3 class="green-color">
-                    Rate your overall visit experience
-                  </h3>
-                </div>
-                <div class="rating-star-box">
-                  <a href="" class="single-rating-star">
-                    <div class="rating-star">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="32"
-                        height="32"
-                        viewBox="0 0 32 32"
-                        fill="none"
-                      >
-                        <path
-                          d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
-                          fill="#CCD0D7"
-                        />
-                      </svg>
-                    </div>
-                    <div class="rating-lable">
-                      <p>Poor</p>
-                    </div>
-                  </a>
-                  <a href="" class="single-rating-star">
-                    <div class="rating-star">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="32"
-                        height="32"
-                        viewBox="0 0 32 32"
-                        fill="none"
-                      >
-                        <path
-                          d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
-                          fill="#CCD0D7"
-                        />
-                      </svg>
-                    </div>
-                    <div class="rating-lable">
-                      <p>Below Avg.</p>
-                    </div>
-                  </a>
-                  <a href="" class="single-rating-star">
-                    <div class="rating-star">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="32"
-                        height="32"
-                        viewBox="0 0 32 32"
-                        fill="none"
-                      >
-                        <path
-                          d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
-                          fill="#CCD0D7"
-                        />
-                      </svg>
-                    </div>
-                    <div class="rating-lable">
-                      <p>Average</p>
-                    </div>
-                  </a>
-                  <a href="" class="single-rating-star">
-                    <div class="rating-star">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="32"
-                        height="32"
-                        viewBox="0 0 32 32"
-                        fill="none"
-                      >
-                        <path
-                          d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
-                          fill="#CCD0D7"
-                        />
-                      </svg>
-                    </div>
-                    <div class="rating-lable">
-                      <p>Good</p>
-                    </div>
-                  </a>
-                  <a href="" class="single-rating-star">
-                    <div class="rating-star">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="32"
-                        height="32"
-                        viewBox="0 0 32 32"
-                        fill="none"
-                      >
-                        <path
-                          d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
-                          fill="#CCD0D7"
-                        />
-                      </svg>
-                    </div>
-                    <div class="rating-lable">
-                      <p>Excellent</p>
-                    </div>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="all-bad-good-experience-question py-60">
-          <div class="container">
-            <div class="inner-bad-good-question">
-              <div class="all-question-box">
-                <div class="feedback-box">
-                  <h5>
-                    <span>1.</span> How satisfied are you with the resolution of
-                    your complaint?
-                  </h5>
-                  <div class="feedback-options">
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation1"
-                        value="Not explained clearly"
-                      />
-                      <span class="option-text"> Very Satisfied </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation1"
-                        value="Somewhat explained"
-                      />
-                      <span class="option-text"> Satisfied </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation1"
-                        value="Explained well"
-                      />
-                      <span class="option-text">
-                        It Was a Good Experience
-                      </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation1"
-                        value="Explained well"
-                      />
-                      <span class="option-text">
-                        It Could Have Been Better
-                      </span>
-                      <span class="custom-check"></span>
-                    </label>
+              <div class="inner-rating-experience">
+                <div class="inner-rating-star-data">
+                  <div class="rating-text">
+                    <h3 class="green-color">
+                      Rate your overall visit experience
+                    </h3>
                   </div>
-                </div>
-                <div class="feedback-box">
-                  <h5>
-                    <span>2.</span> Has your issue been completely resolved?
-                  </h5>
-                  <div class="feedback-options">
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation"
-                        value="Not explained clearly"
-                      />
-                      <span class="option-text"> Yes, Completely </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation"
-                        value="Somewhat explained"
-                      />
-                      <span class="option-text"> To Some Extent </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation"
-                        value="Explained well"
-                      />
-                      <span class="option-text"> Better Than Before </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation"
-                        value="Explained well"
-                      />
-                      <span class="option-text">
-                        A Better Solution Could Have Been Provided
-                      </span>
-                      <span class="custom-check"></span>
-                    </label>
-                  </div>
-                </div>
-
-                <div class="feedback-box">
-                  <h5><span>3.</span> Was your complaint resolved on time?</h5>
-                  <div class="feedback-options">
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="consultation"
-                        value="No, it wasn't done"
-                      />
-                      <span class="option-text"> Yes, On Time </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="consultation"
-                        value="Yes, but felt rushed"
-                      />
-                      <span class="option-text"> Yes, Exactly on Time </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="consultation"
-                        value="Yes, done properly"
-                      />
-                      <span class="option-text"> It Took a Little Longer </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="consultation"
-                        value="Yes, done properly"
-                      />
-                      <span class="option-text">
-                        It Could Have Been Resolved Faster
-                      </span>
-                      <span class="custom-check"></span>
-                    </label>
-                  </div>
-                </div>
-                <div class="feedback-box">
-                  <h5>
-                    <span>4.</span> How was the behaviour of our Complaint Team?
-                  </h5>
-                  <div class="feedback-options">
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="behaviour_support"
-                        value="Needs improvement"
-                      />
-                      <span class="option-text"> Very Good </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="behaviour_support"
-                        value="Okay"
-                      />
-                      <span class="option-text"> Good </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="behaviour_support"
-                        value="Good"
-                      />
-                      <span class="option-text"> Satisfactory </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="behaviour_support"
-                        value="Good"
-                      />
-                      <span class="option-text">
-                        It Could Have Been Better
-                      </span>
-                      <span class="custom-check"></span>
-                    </label>
+                  <div class="rating-star-box">
+                    <a href="" class="single-rating-star">
+                      <div class="rating-star">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="32"
+                          height="32"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                        >
+                          <path
+                            d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
+                            fill="#CCD0D7"
+                          />
+                        </svg>
+                      </div>
+                      <div class="rating-lable">
+                        <p>Poor</p>
+                      </div>
+                    </a>
+                    <a href="" class="single-rating-star">
+                      <div class="rating-star">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="32"
+                          height="32"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                        >
+                          <path
+                            d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
+                            fill="#CCD0D7"
+                          />
+                        </svg>
+                      </div>
+                      <div class="rating-lable">
+                        <p>Below Avg.</p>
+                      </div>
+                    </a>
+                    <a href="" class="single-rating-star">
+                      <div class="rating-star">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="32"
+                          height="32"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                        >
+                          <path
+                            d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
+                            fill="#CCD0D7"
+                          />
+                        </svg>
+                      </div>
+                      <div class="rating-lable">
+                        <p>Average</p>
+                      </div>
+                    </a>
+                    <a href="" class="single-rating-star">
+                      <div class="rating-star">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="32"
+                          height="32"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                        >
+                          <path
+                            d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
+                            fill="#CCD0D7"
+                          />
+                        </svg>
+                      </div>
+                      <div class="rating-lable">
+                        <p>Good</p>
+                      </div>
+                    </a>
+                    <a href="" class="single-rating-star">
+                      <div class="rating-star">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="32"
+                          height="32"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                        >
+                          <path
+                            d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
+                            fill="#CCD0D7"
+                          />
+                        </svg>
+                      </div>
+                      <div class="rating-lable">
+                        <p>Excellent</p>
+                      </div>
+                    </a>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-        <section class="opd-textarea py-60">
-          <div class="container">
-            <div class="inner-opd-textarea">
-              <div class="experience-section">
-                <h2>Share Your Experience</h2>
-                <div class="textarea-box">
-                  <img
-                    src="https://image.marketing.jeenasikho.com/lib/fe2d117473640474771173/m/1/75683a57-52b7-4854-9725-919592b3e64d.png"
-                    alt="Write"
-                    class="img-fluid textarea-icon"
-                  />
-                  <textarea
-                    class="form-control"
-                    id="experience"
-                    name="experience"
-                    rows="7"
-                    placeholder="Tell us anything else about you feel"
-                  ></textarea>
-                </div>
-                <button type="submit" class="submit-btn">Submit Now</button>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
+          </section>
 
-      <div class="body-main-hindi language-content">
-        <section class="feedback-hero-section">
-          <img
-            src="https://image.marketing.jeenasikho.com/lib/fe2d117473640474771173/m/1/b2c9224b-27aa-40ac-a27b-ceeb9dddf623.jpg"
-            class="img-fluid d-none d-md-block w-100"
-            alt="hero-banner-bg"
-          />
-          <img
-            src="https://image.marketing.jeenasikho.com/lib/fe2d117473640474771173/m/1/eeae4f0e-16cd-4d7f-bb4f-6d46cc540051.jpg"
-            class="img-fluid d-block d-md-none w-100"
-            alt="hero-banner-mobile-bg"
-          />
-          <div class="inner-feedback-hero">
+          <section class="all-bad-good-experience-question py-60">
             <div class="container">
-              <div class="hero-heading text-center">
-                <h2>
-                  <span class="yellow">Jeena Sikho HIIMS</span> से जुड़े रहने के
-                  लिए धन्यवाद! अपना कीमती समय निकालकर हमें सिर्फ 1 मिनट दें और
-                  अपना फीडबैक जरूर शेयर करें।
-                </h2>
-              </div>
-            </div>
-          </div>
-        </section>
+              <div class="inner-bad-good-question">
+                <div class="all-question-box">
+                  <div class="feedback-box">
+                    <h5>
+                      <span>1.</span> How satisfied are you with the resolution
+                      of your complaint?
+                    </h5>
+                    <div class="feedback-options">
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_satisfaction"
+                          value="Very Satisfied"
+                        />
+                        <span class="option-text"> Very Satisfied </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_satisfaction"
+                          value="Satisfied"
+                        />
+                        <span class="option-text"> Satisfied </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_satisfaction"
+                          value="Good Experience"
+                        />
+                        <span class="option-text">
+                          It Was a Good Experience
+                        </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_satisfaction"
+                          value="Could Have Been Better"
+                        />
+                        <span class="option-text">
+                          It Could Have Been Better
+                        </span>
+                        <span class="custom-check"></span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="feedback-box">
+                    <h5>
+                      <span>2.</span> Has your issue been completely resolved?
+                    </h5>
+                    <div class="feedback-options">
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="issue_resolved"
+                          value="Yes Completely"
+                        />
+                        <span class="option-text"> Yes, Completely </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="issue_resolved"
+                          value="To Some Extent"
+                        />
+                        <span class="option-text"> To Some Extent </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="issue_resolved"
+                          value="Better Than Before"
+                        />
+                        <span class="option-text"> Better Than Before </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="issue_resolved"
+                          value="Better Solution Possible"
+                        />
+                        <span class="option-text">
+                          A Better Solution Could Have Been Provided
+                        </span>
+                        <span class="custom-check"></span>
+                      </label>
+                    </div>
+                  </div>
 
-        <section class="main-rating-experience">
-          <div class="container">
-            <div class="inner-rating-experience">
-              <div class="inner-rating-star-data">
-                <div class="rating-text">
-                  <h3 class="green-color">
-                    आपका हमारी टीम से बात करने का समग्र अनुभव
-                  </h3>
-                </div>
-                <div class="rating-star-box">
-                  <a href="" class="single-rating-star">
-                    <div class="rating-star">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="32"
-                        height="32"
-                        viewBox="0 0 32 32"
-                        fill="none"
-                      >
-                        <path
-                          d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
-                          fill="#CCD0D7"
+                  <div class="feedback-box">
+                    <h5>
+                      <span>3.</span> Was your complaint resolved on time?
+                    </h5>
+                    <div class="feedback-options">
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_on_time"
+                          value="Yes On Time"
                         />
-                      </svg>
-                    </div>
-                    <div class="rating-lable">
-                      <p>खराब</p>
-                    </div>
-                  </a>
-                  <a href="" class="single-rating-star">
-                    <div class="rating-star">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="32"
-                        height="32"
-                        viewBox="0 0 32 32"
-                        fill="none"
-                      >
-                        <path
-                          d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
-                          fill="#CCD0D7"
+                        <span class="option-text"> Yes, On Time </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_on_time"
+                          value="Exactly on Time"
                         />
-                      </svg>
-                    </div>
-                    <div class="rating-lable">
-                      <p>औसत से कम</p>
-                    </div>
-                  </a>
-                  <a href="" class="single-rating-star">
-                    <div class="rating-star">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="32"
-                        height="32"
-                        viewBox="0 0 32 32"
-                        fill="none"
-                      >
-                        <path
-                          d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
-                          fill="#CCD0D7"
+                        <span class="option-text"> Yes, Exactly on Time </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_on_time"
+                          value="Took A Little Longer"
                         />
-                      </svg>
-                    </div>
-                    <div class="rating-lable">
-                      <p>ठीक-ठाक</p>
-                    </div>
-                  </a>
-                  <a href="" class="single-rating-star">
-                    <div class="rating-star">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="32"
-                        height="32"
-                        viewBox="0 0 32 32"
-                        fill="none"
-                      >
-                        <path
-                          d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
-                          fill="#CCD0D7"
+                        <span class="option-text">
+                          It Took a Little Longer
+                        </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_on_time"
+                          value="Could Have Been Faster"
                         />
-                      </svg>
+                        <span class="option-text">
+                          It Could Have Been Resolved Faster
+                        </span>
+                        <span class="custom-check"></span>
+                      </label>
                     </div>
-                    <div class="rating-lable">
-                      <p>बहुत अच्छा</p>
-                    </div>
-                  </a>
-                  <a href="" class="single-rating-star">
-                    <div class="rating-star">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="32"
-                        height="32"
-                        viewBox="0 0 32 32"
-                        fill="none"
-                      >
-                        <path
-                          d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
-                          fill="#CCD0D7"
+                  </div>
+                  <div class="feedback-box">
+                    <h5>
+                      <span>4.</span> How was the behaviour of our Complaint
+                      Team?
+                    </h5>
+                    <div class="feedback-options">
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="team_behaviour"
+                          value="Very Good"
                         />
-                      </svg>
+                        <span class="option-text"> Very Good </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="team_behaviour"
+                          value="Good"
+                        />
+                        <span class="option-text"> Good </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="team_behaviour"
+                          value="Satisfactory"
+                        />
+                        <span class="option-text"> Satisfactory </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="team_behaviour"
+                          value="Could Have Been Better"
+                        />
+                        <span class="option-text">
+                          It Could Have Been Better
+                        </span>
+                        <span class="custom-check"></span>
+                      </label>
                     </div>
-                    <div class="rating-lable">
-                      <p>Excellent</p>
-                    </div>
-                  </a>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+          <section class="opd-textarea py-60">
+            <div class="container">
+              <div class="inner-opd-textarea">
+                <div class="experience-section">
+                  <h2>Share Your Experience</h2>
+                  <div class="textarea-box">
+                    <img
+                      src="https://image.marketing.jeenasikho.com/lib/fe2d117473640474771173/m/1/75683a57-52b7-4854-9725-919592b3e64d.png"
+                      alt="Write"
+                      class="img-fluid textarea-icon"
+                    />
+                    <textarea
+                      class="form-control"
+                      id="experience"
+                      name="feedback"
+                      rows="7"
+                      placeholder="Tell us anything else about you feel"
+                    ></textarea>
+                  </div>
+                  <button type="submit" class="submit-btn">Submit Now</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
 
-        <section class="all-bad-good-experience-question py-60">
-          <div class="container">
-            <div class="inner-bad-good-question">
-              <div class="all-question-box">
-                <div class="feedback-box">
-                  <h5>
-                    <span>1.</span> आपकी शिकायत का समाधान होने से आप कितने
-                    संतुष्ट हैं?
-                  </h5>
-                  <div class="feedback-options">
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation1"
-                        value="Not explained clearly"
-                      />
-                      <span class="option-text"> बहुत संतुष्ट </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation1"
-                        value="Somewhat explained"
-                      />
-                      <span class="option-text"> संतुष्ट </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation1"
-                        value="Explained well"
-                      />
-                      <span class="option-text"> अच्छा अनुभव रहा </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation1"
-                        value="Explained well"
-                      />
-                      <span class="option-text"> और बेहतर हो सकता था। </span>
-                      <span class="custom-check"></span>
-                    </label>
-                  </div>
+        <div class="body-main-hindi language-content">
+          <section class="feedback-hero-section">
+            <img
+              src="https://image.marketing.jeenasikho.com/lib/fe2d117473640474771173/m/1/b2c9224b-27aa-40ac-a27b-ceeb9dddf623.jpg"
+              class="img-fluid d-none d-md-block w-100"
+              alt="hero-banner-bg"
+            />
+            <img
+              src="https://image.marketing.jeenasikho.com/lib/fe2d117473640474771173/m/1/eeae4f0e-16cd-4d7f-bb4f-6d46cc540051.jpg"
+              class="img-fluid d-block d-md-none w-100"
+              alt="hero-banner-mobile-bg"
+            />
+            <div class="inner-feedback-hero">
+              <div class="container">
+                <div class="hero-heading text-center">
+                  <h2>
+                    <span class="yellow">Jeena Sikho HIIMS</span> से जुड़े रहने
+                    के लिए धन्यवाद! अपना कीमती समय निकालकर हमें सिर्फ 1 मिनट दें
+                    और अपना फीडबैक जरूर शेयर करें।
+                  </h2>
                 </div>
-                <div class="feedback-box">
-                  <h5><span>2.</span> क्या आपकी समस्या पूरी तरह हल हो गई?</h5>
-                  <div class="feedback-options">
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation"
-                        value="Not explained clearly"
-                      />
-                      <span class="option-text"> जी हाँ, पूरी तरह </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation"
-                        value="Somewhat explained"
-                      />
-                      <span class="option-text"> काफी हद तक। </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation"
-                        value="Explained well"
-                      />
-                      <span class="option-text"> पहले से बेहतर। </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="doctor_explanation"
-                        value="Explained well"
-                      />
-                      <span class="option-text">
-                        और बेहतर समाधान मिल सकता था।
-                      </span>
-                      <span class="custom-check"></span>
-                    </label>
-                  </div>
-                </div>
+              </div>
+            </div>
+          </section>
 
-                <div class="feedback-box">
-                  <h5><span>3.</span> शिकायत का समाधान समय पर हुआ?</h5>
-                  <div class="feedback-options">
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="consultation"
-                        value="No, it wasn't done"
-                      />
-                      <span class="option-text"> जी हाँ, समय पर। </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="consultation"
-                        value="Yes, but felt rushed"
-                      />
-                      <span class="option-text"> बिल्कुल सही समय पर। </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="consultation"
-                        value="Yes, done properly"
-                      />
-                      <span class="option-text"> थोड़ी देरी हुई। </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="consultation"
-                        value="Yes, done properly"
-                      />
-                      <span class="option-text"> और जल्दी हो सकता था। </span>
-                      <span class="custom-check"></span>
-                    </label>
+          <section class="main-rating-experience">
+            <div class="container">
+              <div class="inner-rating-experience">
+                <div class="inner-rating-star-data">
+                  <div class="rating-text">
+                    <h3 class="green-color">
+                      आपका हमारी टीम से बात करने का समग्र अनुभव
+                    </h3>
                   </div>
-                </div>
-                <div class="feedback-box">
-                  <h5>
-                    <span>4.</span> हमारी कंप्लेंट टीम का व्यवहार कैसा रहा?
-                  </h5>
-                  <div class="feedback-options">
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="behaviour_support"
-                        value="Needs improvement"
-                      />
-                      <span class="option-text"> बहुत अच्छा। </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="behaviour_support"
-                        value="Okay"
-                      />
-                      <span class="option-text"> अच्छा रहा। </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="behaviour_support"
-                        value="Good"
-                      />
-                      <span class="option-text"> संतोषजनक। </span>
-                      <span class="custom-check"></span>
-                    </label>
-                    <label class="feedback-option radio-option">
-                      <input
-                        type="radio"
-                        name="behaviour_support"
-                        value="Good"
-                      />
-                      <span class="option-text"> और बेहतर हो सकता था। </span>
-                      <span class="custom-check"></span>
-                    </label>
+                  <div class="rating-star-box">
+                    <a href="" class="single-rating-star">
+                      <div class="rating-star">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="32"
+                          height="32"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                        >
+                          <path
+                            d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
+                            fill="#CCD0D7"
+                          />
+                        </svg>
+                      </div>
+                      <div class="rating-lable">
+                        <p>खराब</p>
+                      </div>
+                    </a>
+                    <a href="" class="single-rating-star">
+                      <div class="rating-star">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="32"
+                          height="32"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                        >
+                          <path
+                            d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
+                            fill="#CCD0D7"
+                          />
+                        </svg>
+                      </div>
+                      <div class="rating-lable">
+                        <p>औसत से कम</p>
+                      </div>
+                    </a>
+                    <a href="" class="single-rating-star">
+                      <div class="rating-star">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="32"
+                          height="32"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                        >
+                          <path
+                            d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
+                            fill="#CCD0D7"
+                          />
+                        </svg>
+                      </div>
+                      <div class="rating-lable">
+                        <p>ठीक-ठाक</p>
+                      </div>
+                    </a>
+                    <a href="" class="single-rating-star">
+                      <div class="rating-star">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="32"
+                          height="32"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                        >
+                          <path
+                            d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
+                            fill="#CCD0D7"
+                          />
+                        </svg>
+                      </div>
+                      <div class="rating-lable">
+                        <p>अच्छा</p>
+                      </div>
+                    </a>
+                    <a href="" class="single-rating-star">
+                      <div class="rating-star">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="32"
+                          height="32"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                        >
+                          <path
+                            d="M16.8634 2.36657C16.3189 2.10698 15.6863 2.10698 15.1419 2.36657C14.6711 2.591 14.4117 2.98065 14.2809 3.19441C14.1455 3.4154 14.0066 3.69691 13.8713 3.97128L10.997 9.79433L4.56755 10.7341C4.2649 10.7783 3.95435 10.8236 3.70247 10.8841C3.45879 10.9427 3.00825 11.0695 2.64969 11.4479C2.2349 11.8858 2.03983 12.4874 2.11879 13.0853C2.18705 13.6021 2.47751 13.9692 2.64045 14.1596C2.80886 14.3564 3.03373 14.5753 3.25289 14.7888L7.90327 19.3182L6.80599 25.716C6.75419 26.0176 6.70105 26.327 6.68059 26.5854C6.66081 26.8353 6.64169 27.3032 6.89062 27.7614C7.17855 28.2916 7.69039 28.6634 8.28355 28.7733C8.79635 28.8684 9.23541 28.7056 9.46691 28.6096C9.70631 28.5102 9.98421 28.364 10.2551 28.2214L16.0026 25.1989L21.7502 28.2214C22.0211 28.364 22.299 28.5102 22.5383 28.6096C22.7699 28.7056 23.2089 28.8684 23.7217 28.7733C24.3149 28.6634 24.8267 28.2916 25.1146 27.7614C25.3635 27.3032 25.3445 26.8353 25.3247 26.5854C25.3042 26.327 25.2511 26.0176 25.1993 25.716L24.1019 19.3182L28.7525 14.7886C28.9715 14.5753 29.1965 14.3564 29.3649 14.1596C29.5278 13.9692 29.8182 13.6021 29.8865 13.0853C29.9654 12.4874 29.7703 11.8858 29.3555 11.4479C28.997 11.0695 28.5465 10.9427 28.3029 10.8841C28.0509 10.8236 27.7403 10.7783 27.4377 10.7341L21.0083 9.79433L18.1341 3.97139C17.9987 3.69699 17.8598 3.41541 17.7245 3.19441C17.5935 2.98065 17.3341 2.591 16.8634 2.36657Z"
+                            fill="#CCD0D7"
+                          />
+                        </svg>
+                      </div>
+                      <div class="rating-lable">
+                        <p>बहुत अच्छा</p>
+                      </div>
+                    </a>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-        <section class="opd-textarea py-60">
-          <div class="container">
-            <div class="inner-opd-textarea">
-              <div class="experience-section">
-                <h2>अपना अनुभव बताएं</h2>
-                <div class="textarea-box">
-                  <img
-                    src="https://image.marketing.jeenasikho.com/lib/fe2d117473640474771173/m/1/75683a57-52b7-4854-9725-919592b3e64d.png"
-                    alt="Write"
-                    class="img-fluid textarea-icon"
-                  />
-                  <textarea
-                    class="form-control"
-                    id="experience"
-                    name="experience"
-                    rows="7"
-                    placeholder="अगर आप कुछ और बताना चाहते हैं, तो यहाँ लिखें।"
-                  ></textarea>
+          </section>
+
+          <section class="all-bad-good-experience-question py-60">
+            <div class="container">
+              <div class="inner-bad-good-question">
+                <div class="all-question-box">
+                  <div class="feedback-box">
+                    <h5>
+                      <span>1.</span> आपकी शिकायत का समाधान होने से आप कितने
+                      संतुष्ट हैं?
+                    </h5>
+                    <div class="feedback-options">
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_satisfaction"
+                          value="Very Satisfied"
+                        />
+                        <span class="option-text"> बहुत संतुष्ट </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_satisfaction"
+                          value="Satisfied"
+                        />
+                        <span class="option-text"> संतुष्ट </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_satisfaction"
+                          value="Good Experience"
+                        />
+                        <span class="option-text"> अच्छा अनुभव रहा </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_satisfaction"
+                          value="Could Have Been Better"
+                        />
+                        <span class="option-text"> और बेहतर हो सकता था। </span>
+                        <span class="custom-check"></span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="feedback-box">
+                    <h5><span>2.</span> क्या आपकी समस्या पूरी तरह हल हो गई?</h5>
+                    <div class="feedback-options">
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="issue_resolved"
+                          value="Yes Completely"
+                        />
+                        <span class="option-text"> जी हाँ, पूरी तरह </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="issue_resolved"
+                          value="To Some Extent"
+                        />
+                        <span class="option-text"> काफी हद तक। </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="issue_resolved"
+                          value="Better Than Before"
+                        />
+                        <span class="option-text"> पहले से बेहतर। </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="issue_resolved"
+                          value="Better Solution Possible"
+                        />
+                        <span class="option-text">
+                          और बेहतर समाधान मिल सकता था।
+                        </span>
+                        <span class="custom-check"></span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="feedback-box">
+                    <h5><span>3.</span> शिकायत का समाधान समय पर हुआ?</h5>
+                    <div class="feedback-options">
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_on_time"
+                          value="Yes On Time"
+                        />
+                        <span class="option-text"> जी हाँ, समय पर। </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_on_time"
+                          value="Exactly on Time"
+                        />
+                        <span class="option-text"> बिल्कुल सही समय पर। </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_on_time"
+                          value="Took A Little Longer"
+                        />
+                        <span class="option-text"> थोड़ी देरी हुई। </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="resolution_on_time"
+                          value="Could Have Been Faster"
+                        />
+                        <span class="option-text"> और जल्दी हो सकता था। </span>
+                        <span class="custom-check"></span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="feedback-box">
+                    <h5>
+                      <span>4.</span> हमारी कंप्लेंट टीम का व्यवहार कैसा रहा?
+                    </h5>
+                    <div class="feedback-options">
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="team_behaviour"
+                          value="Very Good"
+                        />
+                        <span class="option-text"> बहुत अच्छा। </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="team_behaviour"
+                          value="Good"
+                        />
+                        <span class="option-text"> अच्छा रहा। </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="team_behaviour"
+                          value="Satisfactory"
+                        />
+                        <span class="option-text"> संतोषजनक। </span>
+                        <span class="custom-check"></span>
+                      </label>
+                      <label class="feedback-option radio-option">
+                        <input
+                          type="radio"
+                          name="team_behaviour"
+                          value="Could Have Been Better"
+                        />
+                        <span class="option-text"> और बेहतर हो सकता था। </span>
+                        <span class="custom-check"></span>
+                      </label>
+                    </div>
+                  </div>
                 </div>
-                <button type="submit" class="submit-btn">अभी जमा करें।</button>
               </div>
             </div>
-          </div>
-        </section>
-      </div>
+          </section>
+          <section class="opd-textarea py-60">
+            <div class="container">
+              <div class="inner-opd-textarea">
+                <div class="experience-section">
+                  <h2>अपना अनुभव बताएं</h2>
+                  <div class="textarea-box">
+                    <img
+                      src="https://image.marketing.jeenasikho.com/lib/fe2d117473640474771173/m/1/75683a57-52b7-4854-9725-919592b3e64d.png"
+                      alt="Write"
+                      class="img-fluid textarea-icon"
+                    />
+                    <textarea
+                      class="form-control"
+                      id="experience1"
+                      name="feedback"
+                      rows="7"
+                      placeholder="अगर आप कुछ और बताना चाहते हैं, तो यहाँ लिखें।"
+                    ></textarea>
+                  </div>
+                  <button type="submit" class="submit-btn">
+                    अभी जमा करें।
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </form>
+      %%[ ENDIF ]%%
 
       <footer class="opd-footer py-60">
         <div class="container">
@@ -2045,24 +2174,13 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-      document.querySelectorAll(".rating-star-box").forEach((ratingBox) => {
-        const stars = ratingBox.querySelectorAll(".single-rating-star");
-
+      document.querySelectorAll(".rating-star-box").forEach((box) => {
+        const stars = box.querySelectorAll(".single-rating-star");
         stars.forEach((star, index) => {
           star.addEventListener("click", function (e) {
             e.preventDefault();
-
-            // Remove active class from all stars
-            stars.forEach((item) => {
-              item.classList.remove("active");
-            });
-
-            // Add active class to clicked star and previous stars
-            stars.forEach((item, starIndex) => {
-              if (starIndex <= index) {
-                item.classList.add("active");
-              }
-            });
+            stars.forEach((s, i) => s.classList.toggle("active", i <= index));
+            document.getElementById("ratingValue").value = index + 1;
           });
         });
       });
@@ -2076,6 +2194,7 @@
 
         const englishSection = document.querySelector(".body-main-english");
         const hindiSection = document.querySelector(".body-main-hindi");
+        if (!englishSection || !hindiSection) return;
 
         let currentLanguage = "en";
         let switchTimer;
@@ -2157,16 +2276,95 @@
 
     <script>
       function setTextareaRows() {
-        const textarea = document.getElementById("experience");
-        if (window.innerWidth <= 767) {
-          textarea.rows = 4;
-        } else {
-          textarea.rows = 7;
-        }
+        const rows = window.innerWidth <= 767 ? 4 : 7;
+        ["experience", "experience1"].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.rows = rows;
+        });
       }
       setTextareaRows();
       window.addEventListener("resize", setTextareaRows);
     </script>
+
+    <script>
+      const form = document.getElementById("feedbackForm");
+      if (form) {
+        form.addEventListener("submit", function (e) {
+          // 1. Rating check (existing)
+          if (!document.getElementById("ratingValue").value) {
+            e.preventDefault();
+            alert("Please select a rating.");
+            return;
+          }
+
+          // 2. Special character check (new)
+          const visibleTa = Array.from(
+            document.querySelectorAll('textarea[name="feedback"]'),
+          ).find(
+            (t) =>
+              getComputedStyle(t.closest(".language-content")).display !==
+              "none",
+          );
+
+          if (
+            visibleTa &&
+            /[^\p{L}\p{M}\p{N}\s.,!?\-।]/u.test(visibleTa.value)
+          ) {
+            e.preventDefault();
+            alert("Special characters are not allowed in the feedback.");
+            return;
+          }
+
+          // 3. Disable hidden language section fields (existing)
+          document
+            .querySelectorAll(".language-content")
+            .forEach(function (sec) {
+              if (getComputedStyle(sec).display === "none") {
+                sec
+                  .querySelectorAll("input, textarea")
+                  .forEach((el) => (el.disabled = true));
+              }
+            });
+        });
+      }
+    </script>
+
+    <script>
+      // Allowed: letters (incl. Hindi), combining marks (matras), numbers, spaces,
+      // and basic punctuation: . , ! ? - and the Hindi danda (।)
+      const DISALLOWED = /[^\p{L}\p{M}\p{N}\s.,!?\-।]/gu;
+      const ERROR_MSG =
+        "Special characters are not allowed. Please use only letters, numbers and basic punctuation.";
+
+      document
+        .querySelectorAll('textarea[name="feedback"]')
+        .forEach(function (ta) {
+          const err = document.createElement("div");
+          err.className = "textarea-error";
+          err.textContent = ERROR_MSG;
+          ta.closest(".textarea-box").insertAdjacentElement("afterend", err);
+
+          ta.addEventListener("input", function () {
+            if (!DISALLOWED.test(ta.value)) {
+              err.style.display = "none";
+              return;
+            }
+            DISALLOWED.lastIndex = 0;
+
+            // Remove bad characters but keep the cursor where it was
+            const pos = ta.selectionStart;
+            const newPos = ta.value
+              .slice(0, pos)
+              .replace(DISALLOWED, "").length;
+            ta.value = ta.value.replace(DISALLOWED, "");
+            ta.setSelectionRange(newPos, newPos);
+
+            err.style.display = "block";
+            setTimeout(function () {
+              err.style.display = "none";
+            }, 3000);
+          });
+        });
+    </script>
   </body>
 </html>
-
