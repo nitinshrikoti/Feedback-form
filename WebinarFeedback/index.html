@@ -1,51 +1,50 @@
 %%[
-VAR @webinar_id, @rows, @webinar_topic, @webinar_datetime
+VAR @webinar_id, @rows, @webinar_topic, @webinar_datetime, @linkValid
 VAR @submit, @phone, @satisfaction, @relevance, @ease, @topics, @comments, @name
-VAR @id, @feedback_date, @msg, @insertStatus, @existingRows
+VAR @msg, @existingRows, @newId, @formType
+
+SET @formType  = "Webinar"
+SET @linkValid = "false"
 
 /* Get Webinar Id */
-SET @webinar_id = RequestParameter("sk")
+SET @webinar_id = Trim(RequestParameter("sk"))
 
-/* Fetch Webinar Details */
+/* Validate Webinar Id */
 IF NOT EMPTY(@webinar_id) THEN
 
   SET @rows = LookupRows("Webinar__c_Salesforce","Id",@webinar_id)
 
   IF RowCount(@rows) > 0 THEN
-    SET @webinar_topic = Field(Row(@rows,1),"Webinar_Topic__c")
+    SET @linkValid = "true"
+    SET @webinar_topic    = Field(Row(@rows,1),"Webinar_Topic_Multiple__c")
     SET @webinar_datetime = Field(Row(@rows,1),"Start_Datetime__c")
-  ELSE
-    SET @webinar_topic = "No Webinar Found"
-    SET @webinar_datetime = ""
   ENDIF
-
-ELSE
-
-  SET @webinar_topic = "No Webinar Id Passed"
-  SET @webinar_datetime = ""
 
 ENDIF
 
 
-/* Handle Form Submit */
+/* Handle Form Submit (only for a valid link) */
 SET @submit = RequestParameter("submit")
 
-IF NOT EMPTY(@submit) THEN
+IF @linkValid == "true" AND NOT EMPTY(@submit) THEN
 
-  SET @phone = RequestParameter("new_phone")
-  SET @name = RequestParameter("name")
+  SET @phone        = Trim(RequestParameter("new_phone"))
+  SET @name         = Trim(RequestParameter("name"))
   SET @satisfaction = RequestParameter("satisfaction")
-  SET @relevance = RequestParameter("relevance")
-  SET @ease = RequestParameter("ease")
-  SET @topics = RequestParameter("topics")
-  SET @comments = RequestParameter("comments")
+  SET @relevance    = RequestParameter("relevance")
+  SET @ease         = RequestParameter("ease")
+  SET @topics       = RequestParameter("topics")
+  SET @comments     = RequestParameter("comments")
 
-  IF NOT EMPTY(@phone) THEN
+  IF NOT EMPTY(@phone) AND Length(@phone) == 10 THEN
 
-    SET @id = Concat(@webinar_id,"_",@phone)
-
-    /* Duplicate Check */
-    SET @existingRows = LookupRows("Webinar_Feedback","Id",@id)
+    /* Duplicate check */
+    SET @existingRows = RetrieveSalesforceObjects(
+      "Feedback__c", "Id",
+      "Phone_Number__c", "=", @phone,
+      "Webinar_Id__c", "=", @webinar_id,
+      "Feedback_Form_Type__c", "=", @formType
+    )
 
     IF RowCount(@existingRows) > 0 THEN
 
@@ -53,25 +52,20 @@ IF NOT EMPTY(@submit) THEN
 
     ELSE
 
-      SET @feedback_date = Now()
-
-      SET @insertStatus = InsertData(
-        "Webinar_Feedback",
-        "Id", @id,
-        "Phone", @phone,
-        "Name", @name,
-        "Satisfaction", @satisfaction,
-        "Relevance", @relevance,
-        "Ease_of_Join", @ease,
-        "Topics", @topics,
-        "Comments", @comments,
-        "Feedback_Date", @feedback_date,
-        "Webinar_Id", @webinar_id,
-        "Webinar_Topic", @webinar_topic,
-        "Webinar_Datetime", @webinar_datetime
+      SET @newId = CreateSalesforceObject(
+        "Feedback__c", 9,
+        "PatientName__c", @name,
+        "Phone_Number__c", @phone,
+        "Satisfaction__c", @satisfaction,
+        "Relevance__c", @relevance,
+        "Ease_of_Join__c", @ease,
+        "Topics__c", @topics,
+        "Comments__c", @comments,
+        "Feedback_Form_Type__c", @formType,
+        "Webinar_Id__c", @webinar_id
       )
 
-      IF @insertStatus > 0 THEN
+      IF NOT EMPTY(@newId) THEN
         SET @msg = "success"
       ELSE
         SET @msg = "error"
@@ -80,9 +74,7 @@ IF NOT EMPTY(@submit) THEN
     ENDIF
 
   ELSE
-
     SET @msg = "invalid"
-
   ENDIF
 
 ENDIF
@@ -231,7 +223,13 @@ textarea:focus{
 
 <div class="content">
 
-%%[ IF NOT EMPTY(@submit) THEN ]%%
+%%[ IF @linkValid != "true" THEN ]%%
+
+  <div class="message" style="color:#d9534f;">
+  ⚠️ यह लिंक मान्य नहीं है या टूट गया है।<br>कृपया सही लिंक का उपयोग करें।
+  </div>
+
+%%[ ELSEIF NOT EMPTY(@submit) THEN ]%%
 
   %%[ IF @msg == "success" THEN ]%%
     <div class="message" style="color:#2E8B57;">
@@ -241,6 +239,11 @@ textarea:focus{
   %%[ ELSEIF @msg == "already" THEN ]%%
     <div class="message" style="color:#2E8B57;">
     आपने इस वेबिनार के लिए पहले ही प्रतिक्रिया जमा कर दी है।
+    </div>
+
+  %%[ ELSEIF @msg == "error" THEN ]%%
+    <div class="message" style="color:#d9534f;">
+    कुछ तकनीकी समस्या हुई है। कृपया बाद में पुनः प्रयास करें।
     </div>
 
   %%[ ELSE ]%%
@@ -256,8 +259,8 @@ textarea:focus{
 <form method="POST">
 
 <input type="hidden" name="submit" value="1">
- 
-  <label>नाम</label>
+
+<label>नाम</label>
 <input type="text" name="name" placeholder="अपना नाम लिखें" pattern="[A-Za-z\u0900-\u097F ]+" oninput="this.value=this.value.replace(/[^A-Za-z\u0900-\u097F ]/g,'')" required="">
 
 <label>मोबाइल नंबर</label>
